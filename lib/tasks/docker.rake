@@ -1,0 +1,13 @@
+# frozen_string_literal: true
+
+namespace :docker do
+  desc "Stop all running docker containers"
+  task :down do
+    sh "docker compose down"
+  end
+
+  desc "Clean up all docker volumes"
+  task :clean do
+    sh "docker volume prune -f"
+  end
+end

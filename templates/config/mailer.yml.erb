@@ -1,0 +1,75 @@
+keychain:
+  barong:
+    algorithm: RS256
+    value: "<%= @barong_public_key %>"
+  peatio:
+    algorithm: RS256
+    value: "<%= @barong_public_key %>"
+
+exchanges:
+  barong_system:
+    name: barong.events.system
+    signer: barong
+  barong_model:
+    name: barong.events.model
+    signer: barong
+  peatio:
+    name: peatio.events.model
+    signer: peatio
+
+events:
+- name: Email Confirmation
+  key: user.email.confirmation.token
+  exchange: barong_system
+  templates:
+    EN:
+      subject: 【MecaCEX】 Registration Confirmation
+      template_path: email_confirmation.en.html.erb
+    KO:
+      subject: 【MecaCEX】 등록 확인
+      template_path: email_confirmation.ko.html.erb
+    ZH:
+      subject: 【MecaCEX】 注册确认
+      template_path: email_confirmation.zh.html.erb
+
+- name: Password Reset
+  key: user.password.reset.token
+  exchange: barong_system
+  templates:
+    EN:
+      subject: 【MecaCEX】 Password Reset
+      template_path: password_reset.en.html.erb
+    KO:
+      subject: 【MecaCEX】 비밀번호 재설정
+      template_path: password_reset.ko.html.erb
+    ZH:
+      subject: 【MecaCEX】 密码重置
+      template_path: password_reset.zh.html.erb
+
+- name: New Beneficiary
+  key: beneficiary.created
+  exchange: peatio
+  templates:
+    EN:
+      subject: 【MecaCEX】 Your Withdrawal Request PIN Code
+      template_path: new_beneficiary.en.html.erb
+    KO:
+      subject: 【MecaCEX】 출금 요청
+      template_path: new_beneficiary.ko.html.erb
+    ZH:
+      subject: 【MecaCEX】 提款请求
+      template_path: new_beneficiary.zh.html.erb
+
+- name: Session Create
+  key: session.create
+  exchange: barong_system
+  templates:
+    EN:
+      subject: 【MecaCEX】 New Login
+      template_path: session_create.en.html.erb
+    KO:
+      subject: 【MecaCEX】 새로운 로그인
+      template_path: session_create.ko.html.erb
+    ZH:
+      subject: 【MecaCEX】 新登录
+      template_path: session_create.zh.html.erb

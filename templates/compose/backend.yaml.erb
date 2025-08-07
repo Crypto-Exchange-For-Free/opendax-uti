@@ -1,0 +1,96 @@
+version: '3.6'
+
+services:
+  db:
+    restart: always
+    <%- if @config['database']['adapter'] == 'mysql' %>
+    image: mysql:8.0.41
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ../data/logs/mysql:/var/log/mysql
+      - ../config/mysql:/etc/mysql/conf.d
+    environment:
+      MYSQL_ROOT_PASSWORD: <%= @config['database']['password'] %>
+    <%- elsif @config['database']['adapter'] == 'postgresql' %>
+    image: postgres:13
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: <%= @config['database']['user'] %>
+      POSTGRES_PASSWORD: <%= @config['database']['password'] %>
+    healthcheck:
+      test: mysqladmin ping -h localhost -u<%= @config['database']['user'] %> -p<%= @config['database']['password'] %>
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    <%- end %>
+
+  influxdb:
+    image: influxdb:1.7.10
+    restart: always
+    volumes:
+      - influx_data:/var/lib/influxdb
+      - ../config/influxdb/build_candles.sql:/build_candles.sql
+      - ../config/influxdb/arke.sql:/arke.sql
+      - ../config/influxdb/peatio.sql:/peatio.sql
+      - ../config/arke/historical_data:/data/historical_data
+    environment:
+      INFLUXDB_ADMIN_ENABLED: "true"
+    healthcheck:
+      test: curl -f http://localhost:8086/ping
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4.2
+    restart: always
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: "redis-cli ping"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13.7-management
+    restart: always
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q status && rabbitmq-diagnostics -q check_local_alarms
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  vault:
+    image: vault:1.3.0
+    restart: always
+    volumes:
+      - vault_data:/vault
+    command:
+      - server
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_LOCAL_CONFIG: '{"storage": {"file": { "path": "/vault/data" }}, "listener": {"tcp":{"address": "0.0.0.0:8200","tls_disable":"1"}}}'
+      VAULT_ADDR: http://vault:8200
+
+volumes:
+  db_data:
+  <%- if @config['database']['datadir_mount']['enabled'] -%>
+    driver: local
+    driver_opts:
+      type: none
+      device: <%= @config['database']['datadir_mount']['path_dir'] %>
+      o: bind
+  <%- end -%>
+  rabbitmq_data:
+  redis_data:
+  vault_data:
+  influx_data:

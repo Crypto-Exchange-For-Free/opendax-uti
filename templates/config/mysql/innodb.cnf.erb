@@ -1,0 +1,52 @@
+<% require "vmstat" %>
+<% total_ram_gb = (Vmstat.memory.total_bytes.to_f / (1024**3)).round %>
+
+[mysqld]
+# Tắt bin log
+disable_log_bin = ON
+
+# Phương thức xác thực, example: mysql_native_password, default: caching_sha2_password
+default_authentication_plugin = mysql_native_password
+
+# số lượng kết nối tối đa, example: 8000, default: 151
+max_connections = 8000
+
+# Time exec query chậm - đơn vị: seconds, example: 10, default: 10
+long_query_time = 10
+
+# Save log query chậm, example: ON, default: OFF
+slow_query_log = ON
+
+# Path lưu log query chậm, example: /var/log/mysql/slow.log, default: host_name-slow.log
+slow_query_log_file = /var/log/mysql/slow.log
+
+# Save log query chậm của admin, example: ON, default: OF
+log_slow_admin_statements = ON
+
+# Path lưu log query lỗi, example: /var/log/mysql/error.log
+log_error = /var/log/mysql/error.log
+
+# Save log query chậm không sử dụng index, example: OFF, default: ones
+log_queries_not_using_indexes = ON
+
+# Kích thước bộ nhớ đệm, example: 80% GB RAM, default: 128M
+innodb_buffer_pool_size = <%= (total_ram_gb * 0.8).round %>G
+
+# Số lượng bản sao bộ nhớ đệm, example: Core length
+innodb_buffer_pool_instances = <%= Vmstat.cpu.length %>
+innodb_redo_log_capacity = 1G
+
+# Kích thước bộ nhớ đệm log, example: 2G, default: 16M
+innodb_log_buffer_size = 2G
+
+# Cách xử lý việc ghi log khi một giao dịch được commit , example: 0 (log định kỳ - hiệu suất cao nhất, có thể dẫn đến mất dữ liệu log), default: 1
+innodb_flush_log_at_trx_commit = 0
+
+# Số lượng bản mở cho chủ đề, example: 6000, default: 5000
+# table_open_cache = 6000
+
+# Số lượng phiên bản bộ đệm của bảng đang mở, example: 20, default: 16
+# table_open_cache_instances = 20
+
+# Số lượng định nghĩa bảng có thể được lưu trữ trong bộ nhớ đệm, example: 3000, default: MIN(400 + table_open_cache / 2, 2000)
+# table_definition_cache = 3000

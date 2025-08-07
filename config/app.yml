@@ -1,0 +1,110 @@
+---
+app:
+  name: MecaCEX
+  domain: mecacex.com
+render_protect: true
+csrfEnabled: true
+ssl:
+  enabled: true
+  email: hello@mecacex.com
+images:
+  peatio: mecacex/peatio:release-70
+  barong: mecacex/barong:release-1
+  frontend: mecacex/ui:release-85
+  tower: quay.io/openware/tower:2.6.81
+  dashboard: mecacex/admin:release-25
+  rango: quay.io/openware/rango:2.6.1
+finex:
+  enabled: false
+  image: quay.io/openware/finex:2.6.0
+  license_key: changeme
+kyc:
+  provider: local
+  authorization_token: changeme
+  sandbox_mode: true
+  api_endpoint: https://api.kycaid.com/
+vault:
+  token: changeme
+database:
+  host: db
+  adapter: mysql
+  port: 3306
+  user: root
+  password: Demo1234@
+  datadir_mount:
+    enabled: true
+    path_dir: "/home/data/database"
+storage:
+  provider: Google
+  bucketName: opendax-barong-docs-bucket
+  region: fra1
+  endpoint: https://fra1.digitaloceanspaces.com
+  accessKey: changeme
+  secretKey: changeme
+  signatureVersion: '2'
+twilio:
+  enabled: false
+  phone_number: "+15005550000"
+  account_sid: changeme
+  auth_token: changeme
+gaTrackerKey: G-MK5PCQBR61
+captcha:
+  type: geetest
+  siteKey: xxx
+  secretKey: xxx
+smtp:
+  host: smtp.sendgrid.net
+  port: 587
+  user: apikey
+  password: apikey
+  sender_email: no.rely@mecacex.com
+  sender_name: MecaCEX
+wallets:
+  eth:
+  - kind: deposit
+    address: changeme
+    max_balance: 0.0
+    secret: changeme
+  - kind: hot
+    address: changeme
+    max_balance: 100.0
+    secret: changeme
+  - kind: warm
+    address: changeme
+    max_balance: 1000.0
+    secret: changeme
+  btc:
+  - kind: deposit
+    address: changeme
+    max_balance: 0.0
+  - kind: hot
+    address: changeme
+    max_balance: 100.0
+  - kind: warm
+    address: changeme
+    max_balance: 1000.0
+parity:
+  network: testnet
+  address: parity
+  rpcport: 8545
+  port: 30303
+terraform:
+  credentials: "~/safe/opendax.json"
+  project: example-opendax
+  region: europe-west4
+  zone: europe-west4-a
+  instance_name: opendax-cloud
+  machine_type: n1-standard-4
+  image: debian-cloud/debian-9
+space_digital:
+  end_point: xxx
+  access_key: xxx
+  secret_key: xxx
+  bucket_name: xxx
+post_news:
+  app_key: xxx
+  app_secret: xxx
+  access_token: xxx
+  access_secret: xxx
+  tele_token: xxx
+  discord_token: xxx
